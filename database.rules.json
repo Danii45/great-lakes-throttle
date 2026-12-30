@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^[A-Z2-9]{5}$/)",
+        "meta": {
+          ".write": "auth != null && $room.matches(/^[A-Z2-9]{5}$/) && newData.exists() && (!data.exists() || data.child('host').val() === auth.uid || !data.parent().child('p').child(data.child('host').val()).exists())",
+          ".validate": "newData.hasChildren(['host', 'k', 'li', 'w', 't0', 'clock', 'at'])",
+          "host": { ".validate": "newData.val() === auth.uid" },
+          "k": { ".validate": "newData.isString() && newData.val().length < 20" },
+          "w": { ".validate": "newData.isString() && newData.val().length < 600" },
+          "li": { ".validate": "newData.isNumber()" },
+          "t0": { ".validate": "newData.isNumber()" },
+          "clock": { ".validate": "newData.isNumber()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "p": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $room.matches(/^[A-Z2-9]{5}$/)",
+            ".validate": "newData.hasChildren(['n', 'c', 'b', 'j'])",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
+            "c": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)" },
+            "b": { ".validate": "newData.isNumber()" },
+            "j": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "s": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $room.matches(/^[A-Z2-9]{5}$/)",
+            ".validate": "newData.isString() && newData.val().length < 160"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
