@@ -114,8 +114,8 @@ body.touch #nav{display:none}body.touch #vts{right:auto;left:max(16px,env(safe-a
  <p><b>Speedster 150:</b> a four-seat jet boat with the real boat's length, width, weight and engine choices. The body is my own design, not a copy. You stay in your seat, and it has no speed plug or VTS.</p>
  <p class="web"><b>Riding together:</b> make a room and send the link, or type a friend's code. Up to 8 riders. You all get the same place, weather and waves, and you can see each other on the water and on the chart. Skis pass through each other. Anyone with the code can join, so only share it with friends, and use a nickname.</p>
  <p><b>VTS trim:</b> slide the bar up and the nose lifts more on the gas, for jumping waves. Slide it down and the nose stays flat when you hit the throttle. Too much up at high speed makes it bounce, like the real thing.</p>
- <p><b>Speed plug:</b> stock holds you to about 113 km/h. Unlocked takes the limiter off, for about 130 to 135 km/h, and hard turns get easier to fall from.</p>
- <p><b>Falling off:</b> jerk the bars side to side at speed, slam the brake, hold a hard turn too long, or land badly, and you get thrown. The lanyard cuts the engine. Swim to the back of the ski, climb on and put the fob in.</p>
+ <p><b>Speed plug:</b> stock holds you to about 113 km/h. Unlocked takes the limiter off, for about 130 to 135 km/h.</p>
+ <p><b>Falling off:</b> turn as hard as you like and you stay on. Whip the bars from one side to the other at speed, flip it, or land really badly, and you get flung. The lanyard cuts the engine. Swim to the back of the ski, climb on and put the fob in.</p>
  <p><b>Real:</b> satellite photos, shorelines, ground elevation, sun and moon position, hourly weather since 2022, and the way waves grow from wind, distance and time. <b>Approximate:</b> water depth, trees, most buildings, the docks at each marina, exactly where lightning strikes, and storm rain, which is filled in when the record shows a thunderstorm arriving. Lake ice is not shown. This is a game, not a chart: never use it for navigation.</p>
  <p>Satellite: Sentinel-2 cloudless by EOX, contains modified Copernicus Sentinel data 2016 and 2017, CC BY 4.0, brightened. Elevation: Mapzen Terrain Tiles. Holland River: OpenStreetMap contributors, ODbL. Weather: Open-Meteo.com, CC BY 4.0. <span id="mcred"></span></p></details>
 </div></div>
@@ -799,8 +799,9 @@ function seatStep(dt){if(M!=='ride'&&M!=='fob'&&M!=='start')return;a1.set(0,.5,.
  RS.air=gap>.05?RS.air+dt:0;if(g0>.045)RS.peak=Math.max(RS.peak||0,g0);if(g0>0&&gap<=0){if(rel>1.5&&(RS.peak||0)>.07){const k=cl((rel-1.2)/5);RS.jv-=rel*.95;thud(k);if(rel>3.2)grip-=(rel-3.2)*.13}RS.peak=0}
  RS.jv+=(-RS.jolt*170-RS.jv*13)*dt;RS.jolt=cl(RS.jolt+RS.jv*dt,-.22,.12);
  a2.copy(P.v).sub(pv).divideScalar(dt);pv.copy(P.v);const lat=a2.dot(rt)+G*rt.y;RS.lat+=(lat-RS.lat)*Math.min(1,dt*7);const L=Math.abs(RS.lat);RS.lm=Math.max(RS.lm||0,L);
- const jr=Math.abs(P.st-(RS.st0??P.st))/dt;RS.st0=P.st;RS.jr=(RS.jr||0)+(jr-(RS.jr||0))*Math.min(1,dt*11);const br=P.brk*ss(14,28,P.V);
- if(M==='ride'&&!CR.boat){const jerk=Math.max(0,RS.jr-1.1)*ss(10,27,P.V)*(1+cl(RS.gap,0,.3)*2);grip-=dt*(jerk*.62+(P.thr<.2?br*.55:br*.3));RS.jk=(RS.jk||0)*(1-dt*1.5)+jerk*dt;const roll=Math.abs(Math.asin(cl(rt.y,-1,1)));grip+=dt*(L<9?.4:0)-dt*Math.max(0,L-13)*.17-(gap>.5?dt*1.2:0)-(roll>1.05?dt*3:0);grip=Math.min(1,grip);if(grip<=0&&!P.safe){throwOff(RS.jk>.45?'You jerked the bars and got thrown off.':L>9?'You turned too hard and got thrown off.':roll>1?'It rolled under you.':'That landing bucked you off.',-Math.sign(RS.lat)||1)}}}
+ {const H=RS.sw||(RS.sw=[]);H.push(P.st);if(H.length>54)H.shift();let a=9,b=-9;for(const v of H){if(v<a)a=v;if(v>b)b=v}RS.swing=b-a} // how far the bars went, side to side, in the last .45 s
+ const br=P.brk*ss(14,28,P.V);
+ if(M==='ride'&&!CR.boat){const jerk=cl((RS.swing-1.1)/.8)*ss(9,20,P.V);grip-=dt*(jerk*8+(P.thr<.2?br*.55:br*.3)*(jerk>0?1:.4));RS.jk=(RS.jk||0)*(1-dt*1.5)+jerk*dt;const roll=Math.abs(Math.asin(cl(rt.y,-1,1)));grip+=dt*.4-(gap>.5?dt*1.2:0)-(roll>1.05?dt*3:0);grip=Math.min(1,grip);if(grip<=0&&!P.safe){throwOff(RS.jk>.1?'You jerked the bars and got thrown off.':roll>1?'It rolled under you.':'That landing bucked you off.',-Math.sign(RS.lat)||1)}}}
 function riderStep(dt,c){mT+=dt;
  if(M==='start'&&mT>1){setMode('ride');nextM=''}
  if(M==='fall'){SW.v.y-=G*dt;SW.p.addScaledVector(SW.v,dt);const wh=waterH(SW.p.x,SW.p.z,time),hs=Math.hypot(SW.v.x,SW.v.z);
