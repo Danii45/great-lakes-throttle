@@ -88,7 +88,7 @@ const waterMat=new T.ShaderMaterial({uniforms:wU,side:T.DoubleSide,polygonOffset
 void main(){lw=vec4(0.);vec2 p=position.xz+uCam.xz;float r=length(position.xz);p0=p;float f=world(p).b;vec3 o=vec3(0.);float cell=max(r*uGrid,.02);
 for(int i=0;i<${NW};i++){vec4 a=uA[i],b=uB[i];float vis=1.-smoothstep(.16,.42,cell/b.z);if(vis<=0.)continue;float am=a.z*mix(f,sqrt(max(f,0.)),b.y)*vis;float ph=dot(a.xy,p)-a.w*uT+b.x;float ik=9.81/(a.w*a.w),cp=cos(ph),sn=sin(ph);o.y+=am*cp;o.xz-=a.xy*ik*am*sn*.85;if(i<NLW){lw.xy-=a.xy*am*sn;lw.z+=6.28318/b.z*am*cp;}}
 for(int i=0;i<NLW;i++){vec4 a=uA[i],b=uB[i];float vis=1.-smoothstep(.16,.42,cell/b.z);float sl=6.28318/b.z*a.z*mix(f,sqrt(max(f,0.)),b.y);lw.w+=(1.-vis*vis)*sl*sl*.5;}
-vec2 wu=(p-uWc)/${WS}.*vec2(1.,-1.)+.5;if(r<90.&&wu.x>0.&&wu.x<1.&&wu.y>0.&&wu.y<1.){vec4 w=texture2D(uWk,wu);o.y+=w.g-w.b;}
+vec2 pd=p+o.xz,wu=(pd-uWc)/${WS}.*vec2(1.,-1.)+.5;if(length(pd-uCam.xz)<110.&&wu.x>0.&&wu.x<1.&&wu.y>0.&&wu.y<1.){vec4 w=texture2D(uWk,wu);o.y+=w.g-w.b;}
 wp=vec3(p.x+o.x,o.y,p.y+o.z);if(uBs.x>0.){float b0=brk(wp.xz),e=uBs.y*.05;wp.y+=b0;lw.xy+=vec2(brk(wp.xz+vec2(e,0.))-b0,brk(wp.xz+vec2(0.,e))-b0)/e;}gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
 fragmentShader:GS+VW+`uniform vec2 uWc,uFl;uniform sampler2D uWk,uSat;uniform float uHasSat,uVar,uPix,uHs;uniform vec3 uDeep,uSss,uAbs;uniform mat4 uSki;uniform float uQ;uniform vec3 uHul;uniform sampler2D uRf;uniform mat4 uRm;uniform float uRk,uRy;uniform int uPn;uniform mat4 uSk2[3];uniform vec3 uHu2[3];bool inHull(vec3 q){if(abs(q.z)<1.55&&q.y<.4&&q.y>-.34){float hw=.55*min(1.,pow(max((q.z+1.72)/1.45,0.),.6));float kt=(q.z+1.85)/3.45,ky=-.33+.60*pow(max(0.,1.-kt/.42),2.1);if(abs(q.x)<hw*.96&&q.y>ky+abs(q.x)*.36+.03)return true;}return false;}varying vec2 p0;varying vec3 wp;varying vec4 lw;
 void main(){
@@ -108,7 +108,7 @@ void main(){
  vec2 c1=M*(p0-fl)*.21,c2=M*(p0-fl)*.067,c3=M*(p0-fl)*.61;vec2 d1=texture2D(uN,c1-vec2(0.,uT*.11)).rg-.5,d2=texture2D(uN,c2.yx*1.03+vec2(uT*.018,-uT*.05)).rg-.5,d3=texture2D(uN,c3+vec2(uT*.05,-uT*.22)).rg-.5;
  float dv=smoothstep(900.,60.,dist);vec2 det=(d1*1.0+d2*.9+d3*.75*smoothstep(120.,10.,dist));s+=(det*M)*amp*2.0*mix(.35,1.,dv);
  // wake
- float wf=0.;vec2 wu=(p0-uWc)/${WS}.*vec2(1.,-1.)+.5;if(wu.x>0.&&wu.x<1.&&wu.y>0.&&wu.y<1.){vec4 w=texture2D(uWk,wu);wf=w.r;float e=1.6/${WK}.;vec4 wx=texture2D(uWk,wu+vec2(e,0.)),wy=texture2D(uWk,wu+vec2(0.,-e));float h0=w.g-w.b,m=e*${WS}.;vec2 ws=vec2(wx.g-wx.b-h0,wy.g-wy.b-h0)/m;s+=clamp(ws,-.7,.7)*smoothstep(110.,30.,dist);s+=det*clamp(wf,0.,1.)*.55;}
+ float wf=0.;vec2 wu=(wp.xz-uWc)/${WS}.*vec2(1.,-1.)+.5;if(wu.x>0.&&wu.x<1.&&wu.y>0.&&wu.y<1.){vec4 w=texture2D(uWk,wu);wf=w.r;float e=1.6/${WK}.;vec4 wx=texture2D(uWk,wu+vec2(e,0.)),wy=texture2D(uWk,wu+vec2(0.,-e));float h0=w.g-w.b,m=e*${WS}.;vec2 ws=vec2(wx.g-wx.b-h0,wy.g-wy.b-h0)/m;s+=clamp(ws,-.7,.7)*smoothstep(110.,30.,dist);s+=det*clamp(wf,0.,1.)*.55;}
  vec3 Nn=normalize(vec3(-s.x,1.,-s.y));float nv=dot(Nn,V);if(nv<.02){Nn=normalize(Nn+V*(.03-nv));nv=.02;}
  float rough=.0035+uVar*gust*smoothstep(20.,1400.,dist)+lost*.8;
  float F=.02+.98*pow(1.-nv,5.);F/=1.+rough*14.*(1.-V.y);F=clamp(F,.02,1.);
