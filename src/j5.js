@@ -25,10 +25,13 @@ function step(dt,c){
  const an=P.st*.36*mix(1,.5,ss(12,30,V)),sf=(Math.max(Tn,P.on&&V>2?420+V*22:0)+(Tn<0?-Tn*.8:0))*Math.sin(an)*(Tn<0?-1:1)*CR.sf;F.addScaledVector(fw,Tn*Math.cos(an));a1.set(0,-.10,1.55*CR.L).applyQuaternion(P.q);f.set(0,0,0).addScaledVector(fw,Tn*Math.cos(an)*.55).addScaledVector(rt,-sf);TQ.add(a1.clone().cross(f));F.addScaledVector(rt,-sf*.4);
  // drag: hull + displacement hump + air, plus iBR-style bucket
  const Dg=wet>0?(1-.05*P.vts)*(1.9*V*V+34*Math.abs(V)+300*Math.exp(-(((Math.abs(V)-5)/2.2)**2)))*Math.min(1,.45+wet*.9)*Math.sign(V)*(P.on?1:2.1)*CR.n:0;F.addScaledVector(fw,-Dg-(P.brk>0&&V>1.5&&jet?P.brk*P.on*(1700+V*150):0));
+ if(wet>.02&&P.st){const hr=Math.hypot(rt.x,rt.z)||1,ls=(vx*rt.x+vz*rt.z)/hr,k=-cl(ls*3.4,-12,12)*MASS*Math.min(1,Math.abs(P.st)*3)*ss(.02,.14,wet)/hr;F.x+=rt.x*k;F.z+=rt.z*k}
  const wx=P.v.x-U.uWind.value.x,wz=P.v.z-U.uWind.value.y,wa=Math.hypot(wx,wz)*.42;F.x-=wx*wa;F.z-=wz*wa;
  TQ.applyQuaternion(qi.copy(P.q).invert());
  const roll=Math.asin(cl(rt.y,-1,1)),want=-P.st*CR.bank*ss(3,14,Math.abs(V));const bb=.35+.65*Math.min(1,wet*3);
  TQ.z+=((want-roll)*3900*bb-P.w.z*(330+wet*500))*CR.rz;P.vts+=cl((CR.boat?0:P.trim)-P.vts,-dt*1.1,dt*1.1);TQ.x+=(Tn*(P.vts>0?.27+.30*P.vts:.27+.21*P.vts)*ss(46,10,V)+ss(10,26,V)*P.thr*bb*CR.rx*(P.vts>0?2250+900*P.vts:2250+1500*P.vts))*(jet?1:0)+(P.vts>.45&&wet>0?Math.sin(time*8.2)*650*(P.vts-.45)*ss(19,30,V)*P.thr:0);TQ.x+=(P.lean*620-P.w.x*(150+wet*1500)-(wet<.02?fw.y*560:0))*CR.rx;TQ.y+=-P.w.y*(60+wet*320)*CR.ry;
+ // the carving hull: bars and lean ask for a yaw rate, capped by how much side force the hull can hold
+ if(wet>.05&&V>1&&P.st){const ay=CR.boat?10:14,wt=-P.st*Math.min(CR.boat?.95:1.3,ay/Math.max(V,4))*ss(1,6,V)*(P.on?.55+.45*Math.min(1,P.thr*2.2):.3);TQ.y+=(wt-P.w.y)*I.y*46*Math.min(1,Math.abs(P.st)*4)*ss(.05,.2,wet)}
  P.w.x+=TQ.x/I.x*dt;P.w.y+=TQ.y/I.y*dt;P.w.z+=TQ.z/I.z*dt;P.w.clampLength(0,7);
  P.v.addScaledVector(F,dt/MASS);if(wet>0)P.v.y*=1-dt*.6;P.p.addScaledVector(P.v,dt);
  const wl=P.w.length();if(wl>1e-6)P.q.multiply(qi.setFromAxisAngle(a1.copy(P.w).divideScalar(wl),wl*dt)).normalize();

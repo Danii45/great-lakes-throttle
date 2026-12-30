@@ -12,7 +12,7 @@ function seatStep(dt){if(M!=='ride'&&M!=='fob'&&M!=='start')return;a1.set(0,.5,.
  RS.jv+=(-RS.jolt*170-RS.jv*13)*dt;RS.jolt=cl(RS.jolt+RS.jv*dt,-.22,.12);
  a2.copy(P.v).sub(pv).divideScalar(dt);pv.copy(P.v);const lat=a2.dot(rt)+G*rt.y;RS.lat+=(lat-RS.lat)*Math.min(1,dt*7);const L=Math.abs(RS.lat);RS.lm=Math.max(RS.lm||0,L);
  const jr=Math.abs(P.st-(RS.st0??P.st))/dt;RS.st0=P.st;RS.jr=(RS.jr||0)+(jr-(RS.jr||0))*Math.min(1,dt*11);const br=P.brk*ss(14,28,P.V);
- if(M==='ride'&&!CR.boat){const jerk=Math.max(0,RS.jr-1.1)*ss(10,27,P.V)*(1+cl(RS.gap,0,.3)*2);grip-=dt*(jerk*.62+(P.thr<.2?br*.55:br*.3));RS.jk=(RS.jk||0)*(1-dt*1.5)+jerk*dt;const roll=Math.abs(Math.asin(cl(rt.y,-1,1)));grip+=dt*(L<7?.4:0)-dt*Math.max(0,L-9.2)*.21-(gap>.5?dt*1.2:0)-(roll>1.05?dt*3:0);grip=Math.min(1,grip);if(grip<=0&&!P.safe){throwOff(RS.jk>.45?'You jerked the bars and got thrown off.':L>9?'You turned too hard and got thrown off.':roll>1?'It rolled under you.':'That landing bucked you off.',-Math.sign(RS.lat)||1)}}}
+ if(M==='ride'&&!CR.boat){const jerk=Math.max(0,RS.jr-1.1)*ss(10,27,P.V)*(1+cl(RS.gap,0,.3)*2);grip-=dt*(jerk*.62+(P.thr<.2?br*.55:br*.3));RS.jk=(RS.jk||0)*(1-dt*1.5)+jerk*dt;const roll=Math.abs(Math.asin(cl(rt.y,-1,1)));grip+=dt*(L<9?.4:0)-dt*Math.max(0,L-13)*.17-(gap>.5?dt*1.2:0)-(roll>1.05?dt*3:0);grip=Math.min(1,grip);if(grip<=0&&!P.safe){throwOff(RS.jk>.45?'You jerked the bars and got thrown off.':L>9?'You turned too hard and got thrown off.':roll>1?'It rolled under you.':'That landing bucked you off.',-Math.sign(RS.lat)||1)}}}
 function riderStep(dt,c){mT+=dt;
  if(M==='start'&&mT>1){setMode('ride');nextM=''}
  if(M==='fall'){SW.v.y-=G*dt;SW.p.addScaledVector(SW.v,dt);const wh=waterH(SW.p.x,SW.p.z,time),hs=Math.hypot(SW.v.x,SW.v.z);
