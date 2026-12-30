@@ -29,7 +29,7 @@ let HPS=350,HPB=215;const bAcc=PM('#e03a06'),bGel=PM('#eceff0',{envMapIntensity:
  B(grid(10,12,(t,v)=>{const u=v*2-1,k=K(1);return[u*bW(1),mix(k+Math.abs(u)*.27,.14,t),bZ(1)-.004]},bGel))}
 const SKI={boat:0,n:1,rx:1,ry:1,rz:1,L:1,W:1,H:1,sf:1,bank:.44,mass:512,I:[330,340,62],T:()=>HP===350?5450:4950,pw:()=>HP===350?178e3:162e3,lim:()=>P.plug?(HP===350?37.6:36.1):31.4,rpm:()=>HP===350?7000:6750},
  BOAT={boat:1,n:1.75,rx:4.6,ry:4.2,rz:6.5,L:1.354,W:1.78,H:1.45,sf:2.3,bank:.30,mass:900,I:[1500,1600,420],T:()=>({155:3300,215:4300,255:4900})[HPB],pw:()=>({155:88e3,215:128e3,255:152e3})[HPB],lim:()=>({155:21.4,215:26,255:28.3})[HPB],rpm:()=>({155:5900,215:6500,255:6500})[HPB]};
-let CR=SKI;const HND=new V3(.34,.125,.078);
+let CR=SKI;const HND=new V3(.335,.101,.058);
 function setCraft(b){CR=b?BOAT:SKI;MASS=CR.mass;I.set(...CR.I);let i=0;for(const z of[-1.35,-.7,0,.7,1.35])for(const x of[-.4,0,.4]){const t=(z+1.85)/3.45;pts[i++].l.set(x*(z<-1?.55:1)*(b?1.95:1),KY(t)*(b?1.45:1)+(x?(b?.20:.12):0),z*CR.L)}
- wU.uHul.value.set(CR.W,CR.H,CR.L);HND.set(...(b?[.165,.02,.015]:[.34,.125,.078]));bar.rotation.set(0,0,0);if(b){pod.position.set(.42,1.0,-.35);pod.rotation.x=-.30}else{pod.position.set(0,.80,-.60);pod.rotation.x=-.50}showCraft()}
+ wU.uHul.value.set(CR.W,CR.H,CR.L);HND.set(...(b?[.165,.02,.015]:[.335,.101,.058]));bar.rotation.set(0,0,0);if(!b)bar.position.set(0,BARY,BARZ);if(b){pod.position.set(.42,1.0,-.35);pod.rotation.x=-.30}else{pod.position.set(0,.80,-.60);pod.rotation.x=-.50}showCraft()}
 function showCraft(){const b=CR.boat;boatG.visible=!!b;shell.forEach(c=>c.visible=!b&&!own);if(own)own.visible=!b}

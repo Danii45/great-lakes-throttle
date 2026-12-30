@@ -6,7 +6,7 @@ const f=new V3,F=new V3,TQ=new V3,a1=new V3,a2=new V3,qi=new T.Quaternion,fw=new
 let time=100;
 function flow(x,z,o){o.set(0,0);if(site.current&&z>-6000){const d=sd(x,z);if(d<4)return o;const e=30;let gx=sd(x+e,z)-sd(x-e,z),gz=sd(x,z+e)-sd(x,z-e);const l=Math.hypot(gx,gz);let tx=0,tz=-1;if(l>8){tx=-gz/l;tz=gx/l;if(tz>0){tx=-tx;tz=-tz}tz=Math.min(tz,-.35)}const n=Math.hypot(tx,tz),s=site.current*ss(0,110,d)*(z>4500?1.35:1)*ss(-6300,-5200,z);o.set(tx/n*s,tz/n*s)}return o}
 function place(x,z,h){P.p.set(x,waterH(x,z,time)+.2,z);P.v.set(0,0,0);P.w.set(0,0,0);P.q.setFromAxisAngle(new V3(0,1,0),-h);P.thr=P.st=0;pts.forEach(p=>p.o=null);trail.length=0;RS.sy=null;grip=1}
-function step(dt,c){
+function step(dt,c){if(HOLD){holdStep(dt);return}
  P.st+=cl(c.steer-P.st,-dt*4.2,dt*4.2);P.thr+=cl(c.thr-P.thr,-dt*5,dt*3.6);P.brk+=cl(c.brk-P.brk,-dt*6,dt*5);P.lean+=cl(c.lean-P.lean,-dt*4,dt*4);
  fw.set(0,0,-1).applyQuaternion(P.q);rt.set(1,0,0).applyQuaternion(P.q);up.set(0,1,0).applyQuaternion(P.q);
  flow(P.p.x,P.p.z,cur);const vx=P.v.x-cur.x,vz=P.v.z-cur.y,V=vx*fw.x+P.v.y*fw.y+vz*fw.z,sp=Math.hypot(vx,vz);P.V=Math.hypot(P.v.x,P.v.z);

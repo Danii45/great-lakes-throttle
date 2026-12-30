@@ -64,7 +64,7 @@ const waves={n:NW,a:new Float32Array(NW*4),b:new Float32Array(NW*4),hs:0,tp:1};
 function extFetch(s,deg){const f=((deg%360+360)%360)/45,i=f|0;return mix(s.fetch[i%8],s.fetch[(i+1)%8],f-i)*1000}
 function computeWaves(){ // JONSWAP fetch-limited growth
  const U=Math.max(.8,wind.u+.35*Math.max(0,wind.gust-wind.u)),dir=wind.dir*PI/180;
- const M=96,wf=new Float32Array(M*M);let mx=1;
+ const big=wind.hmax!=null?Math.max(0,wind.hmax/1.7-3):0;const M=96,wf=new Float32Array(M*M);let mx=1;
  for(let j=0;j<M;j++)for(let i=0;i<M;i++){const x0=(i+.5)/M*S-S/2,z0=(j+.5)/M*S-S/2;let F=0,W=0;
   if(samp(world.sd,x0,z0)>-150)for(let r=-2;r<=2;r++){const th=dir+r*.35,w=Math.cos(r*.35)**2,dx=Math.sin(th),dz=-Math.cos(th);let L=Math.max(0,samp(world.sd,x0,z0)),x,z,end=0;
    for(let s=0;s<60;s++){x=x0+dx*L;z=z0+dz*L;if(Math.abs(x)>S/2||Math.abs(z)>S/2){L+=extFetch(site,th*180/PI);break}const d=samp(world.sd,x,z);if(d<12)break;L+=Math.max(40,d*.9)}F+=L*w;W+=w}
@@ -73,18 +73,22 @@ function computeWaves(){ // JONSWAP fetch-limited growth
  const so=Array.from(wf).filter(v=>v>0).sort((a,b)=>a-b),F0=Math.max(400,so[so.length*.9|0]||400);
  const Fd=U*U/G*Math.pow(G*wind.hrs*3600/(68.8*U),1.5),Fe=Math.min(F0,Math.max(300,Fd));
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let u=(i+.5)/N*M-.5,v=(j+.5)/N*M-.5;u=cl(u,0,M-1.001);v=cl(v,0,M-1.001);const a=u|0,b=v|0,f=u-a,g=v-b,q=b*M+a,
-  F=(wf[q]*(1-f)+wf[q+1]*f)*(1-g)+(wf[q+M]*(1-f)+wf[q+M+1]*f)*g,d=world.sd[j*N+i];world.wf[j*N+i]=mix(Math.sqrt(cl(F/Fe,.004,1)),.88+.12*Math.sqrt(cl(F/Fe,.004,1)),wind.hmax!=null?ss(500,2600,F):0)*ss(-6,70,d)}
+  F=(wf[q]*(1-f)+wf[q+1]*f)*(1-g)+(wf[q+M]*(1-f)+wf[q+M+1]*f)*g,d=world.sd[j*N+i];world.wf[j*N+i]=mix(Math.sqrt(cl(F/Fe,.004,1)),.88+.12*Math.sqrt(cl(F/Fe,.004,1)),wind.hmax!=null?ss(500,2600,F):0)*ss(-6,70+big*15,d)}
  // a wind that only just arrived has not had time to use the whole fetch
  const xF=G*Fe/(U*U);let Hs=Math.hypot(Math.min(.0016*Math.sqrt(xF),.243)*U*U/G,Math.min(wind.prev,1.5)*Math.min(1,Math.sqrt(F0/3e4))),Tp=Math.min(.286*Math.cbrt(xF),7.7)*U/G;waves.auto=Hs*1.7;
  // chosen or witnessed height: biggest waves run about 1.7 times the average of the top third
- if(wind.hmax!=null){Hs=wind.hmax/1.7;Tp=Math.sqrt(2*PI*Math.max(Hs,.02)/(G*.052))}const fp=1/Math.max(Tp,.9);
+ if(wind.hmax!=null){const q=ss(5,20,wind.hmax);Hs=wind.hmax/mix(1.7,1.22,q);Tp=Math.sqrt(2*PI*Math.max(Hs,.02)/(G*mix(.052,.066,q)))}const fp=1/Math.max(Tp,.9);
  const r=rng(11),W=[];let m0=0,f0=.72*fp;const rat=Math.pow(4.2/.72,1/NW);
  for(let i=0;i<NW;i++){const f1=f0*rat,f=f0*Math.pow(rat,r()),df=f1-f0,sg=f<fp?.07:.09;
   const Sf=Math.pow(f,-5)*Math.exp(-1.25*Math.pow(fp/f,4))*Math.pow(3.3,Math.exp(-((f-fp)**2)/(2*sg*sg*fp*fp)));m0+=Sf*df;
   const sp=mix(.32,1.0,cl((f/fp-1)/2.5)),th=dir+PI+(r()+r()+r()-1.5)*1.25*sp;W.push([f,Sf*df,th]);f0=f1}
  const tgt=(Math.max(Hs,.035)/4)**2;
  W.forEach(([f,e,th],i)=>{const w=2*PI*f,k=w*w/G;waves.a.set([Math.sin(th)*k,-Math.cos(th)*k,Math.sqrt(2*e/m0*tgt),w],i*4);waves.b.set([r()*2*PI,cl(k/(W[0][0]**2*4*PI*PI/G)/9),2*PI/k,0],i*4)});
- waves.hs=Math.max(Hs,.035);waves.tp=1/fp;waves.F=F0}
+ waves.hs=Math.max(Hs,.035);waves.top=wind.hmax??waves.hs*1.7;waves.tp=1/fp;waves.F=F0}
 const _d=[0,0,0];
 function disp(x,z,t,f,o){let a=0,b=0,c=0;const A=waves.a,B=waves.b;for(let i=0;i<NW;i++){const j=i*4,k1=A[j],k2=A[j+1],w=A[j+3],am=A[j+2]*mix(f,Math.sqrt(f),B[j+1]),p=k1*x+k2*z-w*t+B[j],s=Math.sin(p),ik=G/(w*w);b+=am*Math.cos(p);a-=k1*ik*am*s;c-=k2*ik*am*s}o[0]=a*.85;o[1]=b;o[2]=c*.85;return o}
-function waterH(x,z,t){const f=samp(world.wf,x,z);let px=x,pz=z;for(let i=0;i<2;i++){disp(px,pz,t,f,_d);px=x-_d[0];pz=z-_d[2]}return disp(px,pz,t,f,_d)[1]}
+const BK={on:0};
+// a breaking crest stands up steeper: a hump on top and a hollow in front
+function brkH(x,z){const B=BK,px=x-B.x,pz=z-B.z,w=-px*B.dz+pz*B.dx,r=2*w/B.W;if(r*r>=1)return 0;const u=(px*B.dx+pz*B.dz-(B.u0+B.u1*w+B.u2*w*w))/B.s;if(u>5||u<-5)return 0;return B.s*B.G*Math.pow(1-r*r,1.5)*(.42*Math.exp(-u*u/.8)-.42*Math.exp(-(u-1.35)*(u-1.35)/.75))}
+function waterH(x,z,t){const h=waterH0(x,z,t);return BK.on?h+brkH(x,z):h}
+function waterH0(x,z,t){const f=samp(world.wf,x,z);let px=x,pz=z;for(let i=0;i<2;i++){disp(px,pz,t,f,_d);px=x-_d[0];pz=z-_d[2]}return disp(px,pz,t,f,_d)[1]}

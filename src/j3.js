@@ -8,6 +8,8 @@ function solidMesh(parts,mat=matS){ // parts: [geometry,color]
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N_,3));g.setAttribute('col',new T.Float32BufferAttribute(C,3));return new T.Mesh(g,mat)}
 const cyl=(a,b,h,y,n=20,x=0,z=0)=>new T.CylinderGeometry(a,b,h,n).translate(x,y+h/2,z),bx=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y+h/2,z);
 const gH=(x,z)=>samp(world.h,x,z),sd=(x,z)=>samp(world.sd,x,z);
+// giant waves need a deeper lake, or the bottom would show in the troughs
+const bedH=(x,z)=>{const h=gH(x,z);return h<0&&U.uSink.value?h-U.uSink.value*Math.sqrt(Math.max(0,samp(world.wf,x,z))):h};
 function put(m,x,z,r=0,y=gH(x,z)){m.position.set(x,y,z);m.rotation.y=r;landG.add(m);return m}
 function toShore(x,z,want){for(let i=0;i<60;i++){const d=sd(x,z);if(Math.abs(d-want)<6)break;const e=25,gx=sd(x+e,z)-sd(x-e,z),gz=sd(x,z+e)-sd(x,z-e),l=Math.hypot(gx,gz)||1;const st=cl(want-d,-120,120);x+=gx/l*st;z+=gz/l*st}return[x,z]}
 function lighthouse(h,red='#b3261e'){return solidMesh([[cyl(1.7,2.7,h,0,6),'#f2f0ea'],[cyl(2.4,2.4,.5,h),red],[cyl(1.2,1.2,2,h+.5,8),'#8fa4ad'],[new T.ConeGeometry(1.8,1.6,8).translate(0,h+3.3,0),red]])}
@@ -105,4 +107,4 @@ function basin(r,l){const pt=[],hull=['#f4f3ee','#f4f3ee','#1f3550','#8a2226','#
  landG.add(solidMesh(pt));l.head=l[4]*PI/180}
 function bridge(x,z,ry,len,w=11,y=5){const p=[[bx(len,.9,w,0,y,0),'#a7a59d'],[bx(len,.8,.25,0,y+.9,w/2),'#8d8f8c'],[bx(len,.8,.25,0,y+.9,-w/2),'#8d8f8c']];for(let u=-len/2+12;u<len/2-6;u+=24)p.push([bx(1.4,y+4,w*.8,u,-4,0),'#908d84']);for(const s of[-1,1])p.push([bx(60,y+.4,w+2,s*(len/2+29),0,0),'#7d7f6e']);const m=solidMesh(p);m.position.set(x,0,z);m.rotation.y=ry;landG.add(m)}
 function pushWaves(){for(let i=0;i<N*N;i++)world.data[i*4+2]=T.DataUtils.toHalfFloat(world.wf[i]);U.uW.value.needsUpdate=true;
- const t=(wind.dir+180)*PI/180;U.uWind.value.set(Math.sin(t)*wind.u,-Math.cos(t)*wind.u);wU.uVar.value=.003+.00512*wind.u*.5;wU.uHs.value=waves.hs;waterMat.uniformsNeedUpdate=true}
+ const t=(wind.dir+180)*PI/180;U.uWind.value.set(Math.sin(t)*wind.u,-Math.cos(t)*wind.u);wU.uVar.value=.003+.00512*wind.u*.5;wU.uHs.value=waves.hs;U.uSink.value=Math.max(0,waves.hs-1.5)*1.25;waterMat.uniformsNeedUpdate=true}

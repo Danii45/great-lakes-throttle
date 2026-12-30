@@ -1,5 +1,5 @@
 import base64,os,shutil,glob
-a=open('a.html').read();js='\n'.join(open(f).read() for f in ['j1.js','j2.js','j3.js','j4.js','j5.js','craft.js','jw.js','jr.js','jm.js','jg.js','jn.js','j6.js'])
+a=open('a.html').read();js='\n'.join(open(f).read() for f in ['j1.js','j2.js','j3.js','j4.js','j5.js','craft.js','jw.js','jr.js','jm.js','jg.js','jn.js','jb.js','j6.js'])
 has=os.path.exists('ski.glb')
 js=js.replace('/*SKI*/',open('ski.js').read() if has else '')
 h=a.replace('/*JS*/',js);os.makedirs('pub',exist_ok=True)
